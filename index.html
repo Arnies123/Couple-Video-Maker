@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Couple Video Maker</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#100d20;
+ color:white;
+}
+header{
+ text-align:center;
+ padding:25px 12px;
+ background:linear-gradient(135deg,#7615a5,#e12c79);
+}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+.container{padding:16px;max-width:600px;margin:auto}
+.card{
+ background:#211b35;
+ border:1px solid #423454;
+ border-radius:17px;
+ padding:17px;
+ margin-bottom:16px;
+}
+h2{font-size:18px;margin:0 0 15px}
+label{display:block;margin:13px 0 7px}
+input,select,button{
+ width:100%;
+ padding:13px;
+ border-radius:10px;
+ border:1px solid #59486d;
+ background:#302741;
+ color:white;
+ font-size:15px;
+}
+button{
+ background:linear-gradient(100deg,#a32cce,#ed397e);
+ border:none;
+ font-weight:bold;
+ margin-top:12px;
+ cursor:pointer;
+}
+.preview{
+ background:#080710;
+ border-radius:14px;
+ min-height:220px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ overflow:hidden;
+ padding:10px;
+}
+video{width:100%;max-height:350px}
+.small{color:#bcb1ca;font-size:13px;line-height:1.6}
+.status{color:#64e5a2;margin-top:10px;font-size:14px}
+footer{text-align:center;padding:22px;color:#bcb1ca}
+</style>
+</head>
+<body>
+
+<header>
+<h1>❤️ Couple Video Maker</h1>
+<p>AI Powered Video Creator</p>
+<p>বাংলা | English</p>
+</header>
+
+<main class="container">
+
+<div class="card">
+<h2>🎬 নিজের ভিডিও আপলোড</h2>
+<label>ভিডিও নির্বাচন করুন / Choose Video</label>
+<input type="file" id="videoFile" accept="video/*">
+<div class="preview" id="preview">
+<span>আপনার ভিডিও এখানে দেখা যাবে</span>
+</div>
+</div>
+
+<div class="card">
+<h2>👩 AI Girl Settings</h2>
+
+<label>মেয়ের পোশাক / Outfit</label>
+<select id="outfit">
+<option>থ্রি-পিস / Three Piece</option>
+<option>শাড়ি / Saree</option>
+<option>জিন্স ও টপ / Jeans & Top</option>
+<option>নিজের পছন্দ / Custom</option>
+</select>
+
+<label>মেয়ের মুড / Mood</label>
+<select id="mood">
+<option>Happy 😊</option>
+<option>Sad 😢</option>
+<option>Normal 😐</option>
+</select>
+
+<label>মাথার অবস্থান / Head Position</label>
+<select id="head">
+<option>মাথা নিচু / Head Down</option>
+<option>সামনে তাকানো / Looking Forward</option>
+<option>স্বাভাবিক / Natural</option>
+</select>
+
+<label>তাকানোর দিক / Eye Direction</label>
+<select id="look">
+<option>আমার দিকে / Looking at Me</option>
+<option>অন্যদিকে / Looking Away</option>
+<option>নিচের দিকে / Looking Down</option>
+</select>
+</div>
+
+<div class="card">
+<h2>🎙️ নিজের ভয়েস রেকর্ড</h2>
+<button id="record">🔴 ভয়েস রেকর্ড শুরু</button>
+<button id="stop" disabled>⏹️ রেকর্ড বন্ধ</button>
+<audio id="audio" controls style="width:100%;margin-top:12px"></audio>
+<p class="small">নিজের কণ্ঠ রেকর্ড করে শুনতে পারবেন।</p>
+</div>
+
+<div class="card">
+<h2>✨ ভিডিও সেটিংস</h2>
+<label>ভিডিও কোয়ালিটি / Quality</label>
+<select id="quality">
+<option>720p HD</option>
+<option>1080p Full HD</option>
+<option>4K</option>
+</select>
+<button onclick="createVideo()">❤️ Create Couple Video</button>
+<p id="status" class="status"></p>
+<p class="small">
+AI মেয়েকে বাস্তবভাবে ভিডিওতে যুক্ত করতে আলাদা AI ভিডিও জেনারেশন ইঞ্জিন প্রয়োজন।
+</p>
+</div>
+
+</main>
+
+<footer>
+❤️ Couple Video Maker<br>
+Made with Love
+</footer>
+
+<script>
+const videoFile=document.getElementById("videoFile");
+const preview=document.getElementById("preview");
+const record=document.getElementById("record");
+const stop=document.getElementById("stop");
+const audio=document.getElementById("audio");
+let recorder;
+let chunks=[];
+
+videoFile.addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+ const url=URL.createObjectURL(file);
+ preview.innerHTML="";
+ const video=document.createElement("video");
+ video.src=url;
+ video.controls=true;
+ video.playsInline=true;
+ preview.appendChild(video);
+});
+
+record.onclick=async()=>{
+ try{
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ chunks=[];
+ recorder=new MediaRecorder(stream);
+ recorder.ondataavailable=e=>chunks.push(e.data);
+ recorder.onstop=()=>{
+ const blob=new Blob(chunks,{type:recorder.mimeType});
+ audio.src=URL.createObjectURL(blob);
+ stream.getTracks().forEach(t=>t.stop());
+ };
+ recorder.start();
+ record.disabled=true;
+ stop.disabled=false;
+ document.getElementById("status").textContent="ভয়েস রেকর্ড হচ্ছে...";
+ }catch(e){
+ alert("Microphone permission দিন এবং HTTPS-এ খুলুন।");
+ }
+};
+
+stop.onclick=()=>{
+ if(recorder && recorder.state==="recording"){
+ recorder.stop();
+ record.disabled=false;
+ stop.disabled=true;
+ document.getElementById("status").textContent="ভয়েস রেকর্ড সম্পন্ন!";
+ }
+};
+
+function createVideo(){
+ const file=videoFile.files[0];
+ if(!file){
+ alert("প্রথমে নিজের ভিডিও আপলোড করুন।");
+ return;
+ }
+ const outfit=document.getElementById("outfit").value;
+ const mood=document.getElementById("mood").value;
+ const head=document.getElementById("head").value;
+ const look=document.getElementById("look").value;
+ document.getElementById("status").textContent=
+ "আপনার সেটিংস প্রস্তুত: "+outfit+" | "+mood+
+ " | "+head+" | "+look+
+ ". বাস্তব AI ভিডিও তৈরির ইঞ্জিন সংযুক্ত করতে হবে।";
+}
+</script>
+</body>
+</html>
